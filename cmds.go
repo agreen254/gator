@@ -45,6 +45,7 @@ func registerAll() (commands, error) {
 		{"login", handlerLogin},
 		{"register", handlerRegister},
 		{"reset", handlerReset},
+		{"users", handlerUsers},
 	}
 
 	for _, cmd := range commandsList {
