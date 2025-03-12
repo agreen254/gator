@@ -1,7 +1,11 @@
 package main
 
-import "github.com/agreen254/gator/internal/config"
+import (
+	"github.com/agreen254/gator/internal/config"
+	"github.com/agreen254/gator/internal/database"
+)
 
 type state struct {
-	cfg *config.Config
+	cfg     *config.Config
+	queries *database.Queries
 }

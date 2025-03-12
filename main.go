@@ -1,23 +1,36 @@
 package main
 
 import (
-	"fmt"
+	"database/sql"
 
 	"github.com/agreen254/gator/internal/config"
+	"github.com/agreen254/gator/internal/database"
+	_ "github.com/lib/pq"
 )
 
 func main() {
+	args := readArgs()
+
+	var state state
+	commands, err := registerAll()
+	if err != nil {
+		crash(err.Error())
+	}
+
 	cfg, err := config.Read()
 	if err != nil {
-		panic(err)
+		crash(err.Error())
 	}
-	fmt.Println(cfg)
+	state.cfg = &cfg
 
-	cfg.SetUser("aaron")
-	cfg, err = config.Read()
+	db, err := sql.Open("postgres", state.cfg.DbUrl)
 	if err != nil {
-		panic(err)
+		crash(err.Error())
 	}
+	state.queries = database.New(db)
 
-	fmt.Println(cfg)
+	err = commands.run(&state, commandFromArgs(args))
+	if err != nil {
+		crash(err.Error())
+	}
 }

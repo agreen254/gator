@@ -23,14 +23,35 @@ func (c commands) register(name string, f commandFunc) error {
 }
 
 func (c commands) run(s *state, cmd command) error {
-	f, exists := c[cmd.name]
+	fn, exists := c[cmd.name]
 	if !exists {
 		return fmt.Errorf("command %s not found", cmd.name)
 	}
 
-	err := f(s, cmd)
+	err := fn(s, cmd)
 	if err != nil {
-		return fmt.Errorf("error running command %s: %w", cmd.name, err)
+		return fmt.Errorf("error running command %q: %w", cmd.name, err)
 	}
 	return nil
+}
+
+func registerAll() (commands, error) {
+	var commands = make(commands)
+
+	commandsList := []struct {
+		name string
+		fn   commandFunc
+	}{
+		{"login", handlerLogin},
+		{"register", handlerRegister},
+		{"reset", handlerReset},
+	}
+
+	for _, cmd := range commandsList {
+		err := commands.register(cmd.name, cmd.fn)
+		if err != nil {
+			return commands, err
+		}
+	}
+	return commands, nil
 }

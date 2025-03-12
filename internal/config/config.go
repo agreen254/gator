@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-const CFG_PATH_FROM_HOME = "/.config/gatorconfig.json"
+const CFG_PATH_FROM_HOME = "/.gatorconfig.json"
 
 type Config struct {
 	DbUrl           string `json:"db_url"`

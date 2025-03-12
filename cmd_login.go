@@ -10,12 +10,20 @@ func handlerLogin(s *state, cmd command) error {
 		return errors.New("no command arguments specified")
 	}
 
-	username := cmd.args[0]
-	err := s.cfg.SetUser(username)
+	name := cmd.args[0]
+	exists, err := userExists(s, name)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return fmt.Errorf("user %s does not exist", name)
+	}
+
+	err = s.cfg.SetUser(name)
 	if err != nil {
 		return err
 	}
 
-	fmt.Println("user", username, "has been set")
+	fmt.Println("user", name, "has been set")
 	return nil
 }
