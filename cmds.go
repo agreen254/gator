@@ -42,10 +42,14 @@ func registerAll() (commands, error) {
 		name string
 		fn   commandFunc
 	}{
+		{"addfeed", handlerAddfeed},
+		{"agg", handleAgg},
+		{"feeds", handlerFeeds},
 		{"login", handlerLogin},
 		{"register", handlerRegister},
 		{"reset", handlerReset},
 		{"users", handlerUsers},
+		{"whoami", handlerWhoami},
 	}
 
 	for _, cmd := range commandsList {

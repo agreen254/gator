@@ -20,7 +20,7 @@ func readArgs() []string {
 func cleanArgs(args []string) []string {
 	cleaned := make([]string, len(args))
 	for i, arg := range args {
-		cleanedArg := strings.ToLower(strings.TrimSpace(arg))
+		cleanedArg := strings.TrimSpace(arg)
 		cleaned[i] = cleanedArg
 	}
 	return cleaned
@@ -43,7 +43,7 @@ func commandFromArgs(args []string) command {
 
 // userExists checks if a user with the specified name exists in the database already.
 func userExists(s *state, name string) (bool, error) {
-	_, err := s.queries.GetUserByName(context.Background(), name)
+	_, err := s.queries.GetUser(context.Background(), name)
 	if err == sql.ErrNoRows {
 		return false, nil
 	}

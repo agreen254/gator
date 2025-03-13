@@ -7,31 +7,55 @@ package database
 
 import (
 	"context"
-	"time"
 
 	"github.com/google/uuid"
 )
 
-const createUser = `-- name: CreateUser :one
-INSERT INTO users (id, created_at, updated_at, name)
+const createFeed = `-- name: CreateFeed :one
+INSERT INTO feeds (id, name, url, user_id)
 VALUES ( $1, $2, $3, $4 )
+RETURNING id, name, url, created_at, updated_at, user_id
+`
+
+type CreateFeedParams struct {
+	ID     uuid.UUID
+	Name   string
+	Url    string
+	UserID uuid.UUID
+}
+
+func (q *Queries) CreateFeed(ctx context.Context, arg CreateFeedParams) (Feed, error) {
+	row := q.db.QueryRowContext(ctx, createFeed,
+		arg.ID,
+		arg.Name,
+		arg.Url,
+		arg.UserID,
+	)
+	var i Feed
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Url,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.UserID,
+	)
+	return i, err
+}
+
+const createUser = `-- name: CreateUser :one
+INSERT INTO users (id, name)
+VALUES ( $1, $2 )
 RETURNING id, created_at, updated_at, name
 `
 
 type CreateUserParams struct {
-	ID        uuid.UUID
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	Name      string
+	ID   uuid.UUID
+	Name string
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
-	row := q.db.QueryRowContext(ctx, createUser,
-		arg.ID,
-		arg.CreatedAt,
-		arg.UpdatedAt,
-		arg.Name,
-	)
+	row := q.db.QueryRowContext(ctx, createUser, arg.ID, arg.Name)
 	var i User
 	err := row.Scan(
 		&i.ID,
@@ -42,17 +66,58 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
-const getUserByName = `-- name: GetUserByName :one
-SELECT (id, created_at, updated_at, name)
-FROM users
-WHERE name = $1
+const getFeeds = `-- name: GetFeeds :many
+SELECT feeds.name, feeds.url, users.name AS created_by
+FROM feeds
+INNER JOIN users
+ON feeds.user_id = users.id
+ORDER BY users.name
 `
 
-func (q *Queries) GetUserByName(ctx context.Context, name string) (interface{}, error) {
-	row := q.db.QueryRowContext(ctx, getUserByName, name)
-	var column_1 interface{}
-	err := row.Scan(&column_1)
-	return column_1, err
+type GetFeedsRow struct {
+	Name      string
+	Url       string
+	CreatedBy string
+}
+
+func (q *Queries) GetFeeds(ctx context.Context) ([]GetFeedsRow, error) {
+	rows, err := q.db.QueryContext(ctx, getFeeds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetFeedsRow
+	for rows.Next() {
+		var i GetFeedsRow
+		if err := rows.Scan(&i.Name, &i.Url, &i.CreatedBy); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getUser = `-- name: GetUser :one
+SELECT id, created_at, updated_at, name FROM users
+WHERE users.name = $1
+`
+
+func (q *Queries) GetUser(ctx context.Context, name string) (User, error) {
+	row := q.db.QueryRowContext(ctx, getUser, name)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Name,
+	)
+	return i, err
 }
 
 const getUsers = `-- name: GetUsers :many
@@ -83,7 +148,7 @@ func (q *Queries) GetUsers(ctx context.Context) ([]string, error) {
 }
 
 const reset = `-- name: Reset :exec
-TRUNCATE TABLE users
+TRUNCATE TABLE users, feeds
 `
 
 func (q *Queries) Reset(ctx context.Context) error {

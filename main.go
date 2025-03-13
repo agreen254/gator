@@ -5,6 +5,7 @@ import (
 
 	"github.com/agreen254/gator/internal/config"
 	"github.com/agreen254/gator/internal/database"
+
 	_ "github.com/lib/pq"
 )
 
