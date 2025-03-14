@@ -1,0 +1,52 @@
+-- name: CreateUser :one
+INSERT INTO users (id, name)
+VALUES ( $1, $2 )
+RETURNING *;
+
+-- name: GetUser :one
+SELECT * FROM users
+WHERE users.name = $1;
+
+-- name: GetUsers :many
+SELECT name FROM users ORDER BY name;
+
+-- name: Reset :exec
+TRUNCATE TABLE users, feeds, feed_follows;
+
+-- name: CreateFeed :one
+INSERT INTO feeds (id, name, url, user_id)
+VALUES ( $1, $2, $3, $4 )
+RETURNING *;
+
+-- name: GetFeeds :many
+SELECT feeds.name, feeds.url, users.name AS created_by
+FROM feeds
+INNER JOIN users
+ON feeds.user_id = users.id
+ORDER BY users.name;
+
+-- name: GetFeed :one
+SELECT * FROM feeds WHERE feeds.url = $1;
+
+-- name: CreateFeedFollow :one
+WITH inserted_feed_follow AS (
+    INSERT INTO feed_follows ( id, user_id, feed_id )
+    VALUES ( $1, $2, $3 )
+    RETURNING *
+)
+SELECT 
+    inserted_feed_follow.*,
+    feeds.name as feed_name,
+    users.name as user_name
+FROM inserted_feed_follow
+INNER JOIN users
+ON inserted_feed_follow.user_id = users.id
+INNER JOIN feeds
+ON inserted_feed_follow.feed_id = feeds.id;
+
+-- name: GetFeedFollowsForUser :many
+SELECT feeds.name
+FROM feed_follows
+INNER JOIN feeds
+ON feed_follows.feed_id = feeds.id
+WHERE feed_follows.user_id = $1;

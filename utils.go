@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net/url"
 	"os"
 	"strings"
 )
@@ -56,4 +57,9 @@ func userExists(s *state, name string) (bool, error) {
 func crash(message string) {
 	fmt.Println(message)
 	os.Exit(1)
+}
+
+func isUrl(str string) bool {
+	u, err := url.Parse(str)
+	return err == nil && u.Scheme != "" && u.Host != ""
 }

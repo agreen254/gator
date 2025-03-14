@@ -45,6 +45,8 @@ func registerAll() (commands, error) {
 		{"addfeed", handlerAddfeed},
 		{"agg", handleAgg},
 		{"feeds", handlerFeeds},
+		{"follow", handlerFollow},
+		{"following", handlerFollowing},
 		{"login", handlerLogin},
 		{"register", handlerRegister},
 		{"reset", handlerReset},

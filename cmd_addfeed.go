@@ -13,8 +13,12 @@ func handlerAddfeed(s *state, cmd command) error {
 	if len(cmd.args) < 2 {
 		return errors.New("must specify a feed name and url")
 	}
+
 	name := cmd.args[0]
 	url := cmd.args[1]
+	if !isUrl(url) {
+		return fmt.Errorf("%q is not a valid url", url)
+	}
 
 	user, err := s.queries.GetUser(context.Background(), s.cfg.CurrentUsername)
 	if err != nil {
@@ -32,7 +36,18 @@ func handlerAddfeed(s *state, cmd command) error {
 	if err != nil {
 		return fmt.Errorf("error saving feed: %w", err)
 	}
-	fmt.Printf("added feed %q with url %q", feed.Name, feed.Url)
+
+	feedFollowParams := database.CreateFeedFollowParams{
+		ID:     uuid.New(),
+		UserID: user.ID,
+		FeedID: feed.ID,
+	}
+	_, err = s.queries.CreateFeedFollow(context.Background(), feedFollowParams)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("added feed %q with url %q\n", feed.Name, feed.Url)
 
 	return nil
 }
