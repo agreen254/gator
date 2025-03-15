@@ -3,14 +3,11 @@ package main
 import (
 	"context"
 	"fmt"
+
+	"github.com/agreen254/gator/internal/database"
 )
 
-func handlerFollowing(s *state, cmd command) error {
-	user, err := s.queries.GetUser(context.Background(), s.cfg.CurrentUsername)
-	if err != nil {
-		return err
-	}
-
+func handlerFollowing(s *state, cmd command, user database.User) error {
 	feedNames, err := s.queries.GetFeedFollowsForUser(context.Background(), user.ID)
 	if err != nil {
 		return err

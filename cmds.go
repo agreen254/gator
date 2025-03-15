@@ -42,11 +42,11 @@ func registerAll() (commands, error) {
 		name string
 		fn   commandFunc
 	}{
-		{"addfeed", handlerAddfeed},
+		{"addfeed", middlewareLoggedIn(handlerAddfeed)},
 		{"agg", handleAgg},
 		{"feeds", handlerFeeds},
-		{"follow", handlerFollow},
-		{"following", handlerFollowing},
+		{"follow", middlewareLoggedIn(handlerFollow)},
+		{"following", middlewareLoggedIn(handlerFollowing)},
 		{"login", handlerLogin},
 		{"register", handlerRegister},
 		{"reset", handlerReset},

@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func handlerAddfeed(s *state, cmd command) error {
+func handlerAddfeed(s *state, cmd command, user database.User) error {
 	if len(cmd.args) < 2 {
 		return errors.New("must specify a feed name and url")
 	}
@@ -18,11 +18,6 @@ func handlerAddfeed(s *state, cmd command) error {
 	url := cmd.args[1]
 	if !isUrl(url) {
 		return fmt.Errorf("%q is not a valid url", url)
-	}
-
-	user, err := s.queries.GetUser(context.Background(), s.cfg.CurrentUsername)
-	if err != nil {
-		return fmt.Errorf("failed to find user")
 	}
 
 	params := database.CreateFeedParams{

@@ -8,18 +8,13 @@ import (
 	"github.com/google/uuid"
 )
 
-func handlerFollow(s *state, cmd command) error {
+func handlerFollow(s *state, cmd command, user database.User) error {
 	url := cmd.args[0]
 	if !isUrl(url) {
 		return fmt.Errorf("%q is not a valid url", url)
 	}
 
 	feed, err := s.queries.GetFeed(context.Background(), url)
-	if err != nil {
-		return err
-	}
-
-	user, err := s.queries.GetUser(context.Background(), s.cfg.CurrentUsername)
 	if err != nil {
 		return err
 	}
