@@ -50,3 +50,10 @@ FROM feed_follows
 INNER JOIN feeds
 ON feed_follows.feed_id = feeds.id
 WHERE feed_follows.user_id = $1;
+
+-- name: Unfollow :one
+DELETE FROM feed_follows
+WHERE feed_follows.feed_id IN (
+    SELECT feeds.id FROM feeds WHERE feeds.url = $1
+) AND feed_follows.user_id = $2
+RETURNING *;

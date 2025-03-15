@@ -253,3 +253,29 @@ func (q *Queries) Reset(ctx context.Context) error {
 	_, err := q.db.ExecContext(ctx, reset)
 	return err
 }
+
+const unfollow = `-- name: Unfollow :one
+DELETE FROM feed_follows
+WHERE feed_follows.feed_id IN (
+    SELECT feeds.id FROM feeds WHERE feeds.url = $1
+) AND feed_follows.user_id = $2
+RETURNING id, created_at, updated_at, user_id, feed_id
+`
+
+type UnfollowParams struct {
+	Url    string
+	UserID uuid.UUID
+}
+
+func (q *Queries) Unfollow(ctx context.Context, arg UnfollowParams) (FeedFollow, error) {
+	row := q.db.QueryRowContext(ctx, unfollow, arg.Url, arg.UserID)
+	var i FeedFollow
+	err := row.Scan(
+		&i.ID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.UserID,
+		&i.FeedID,
+	)
+	return i, err
+}

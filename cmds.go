@@ -50,6 +50,7 @@ func registerAll() (commands, error) {
 		{"login", handlerLogin},
 		{"register", handlerRegister},
 		{"reset", handlerReset},
+		{"unfollow", middlewareLoggedIn(handlerUnfollow)},
 		{"users", handlerUsers},
 		{"whoami", handlerWhoami},
 	}
