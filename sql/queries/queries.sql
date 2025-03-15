@@ -11,7 +11,7 @@ WHERE users.name = $1;
 SELECT name FROM users ORDER BY name;
 
 -- name: Reset :exec
-TRUNCATE TABLE users, feeds, feed_follows;
+TRUNCATE TABLE users, feeds, feed_follows, posts;
 
 -- name: CreateFeed :one
 INSERT INTO feeds (id, name, url, user_id)
@@ -27,6 +27,16 @@ ORDER BY users.name;
 
 -- name: GetFeed :one
 SELECT * FROM feeds WHERE feeds.url = $1;
+
+-- name: MarkFeedFetched :one
+UPDATE feeds
+SET (last_fetched_at, updated_at) = ( NOW(), NOW() )
+WHERE id = $1
+RETURNING *;
+
+-- name: GetNextFeedToFetch :one
+SELECT * FROM feeds
+ORDER BY last_fetched_at ASC NULLS FIRST, name LIMIT 1;
 
 -- name: CreateFeedFollow :one
 WITH inserted_feed_follow AS (

@@ -1,17 +1,27 @@
 package main
 
 import (
-	"context"
+	"errors"
 	"fmt"
-
-	"github.com/agreen254/gator/internal/rss"
+	"time"
 )
 
 func handleAgg(s *state, cmd command) error {
-	res, err := rss.FetchFeed(context.Background(), "https://www.wagslane.dev/index.xml")
+	if len(cmd.args) == 0 {
+		return errors.New("must provide a time between requests")
+	}
+
+	duration, err := time.ParseDuration(cmd.args[0])
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%#v", res)
-	return nil
+	fmt.Printf("refreshing feeds every %s...\n", duration.String())
+
+	ticker := time.NewTicker(duration)
+	for ; ; <-ticker.C {
+		err = scrapeFeeds(s)
+		if err != nil {
+			return err
+		}
+	}
 }
