@@ -44,6 +44,7 @@ func registerAll() (commands, error) {
 	}{
 		{"addfeed", middlewareLoggedIn(handlerAddfeed)},
 		{"agg", handleAgg},
+		{"browse", middlewareLoggedIn(handlerBrowse)},
 		{"feeds", handlerFeeds},
 		{"follow", middlewareLoggedIn(handlerFollow)},
 		{"following", middlewareLoggedIn(handlerFollowing)},
