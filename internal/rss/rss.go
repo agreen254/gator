@@ -5,7 +5,6 @@ import (
 	"encoding/xml"
 	"fmt"
 	"net/http"
-	"strings"
 
 	"golang.org/x/net/html"
 )
@@ -25,6 +24,12 @@ type RSSItem struct {
 	Description string `xml:"description"`
 	PubDate     string `xml:"pubDate"`
 }
+
+// var charRefsMap = map[string]string{
+// 	"&#8217;": "'",
+// 	"&#8221;": "\"",
+// 	"&#8230;": "...",
+// }
 
 func FetchFeed(ctx context.Context, url string) (*RSSFeed, error) {
 	var feed *RSSFeed
@@ -48,38 +53,16 @@ func FetchFeed(ctx context.Context, url string) (*RSSFeed, error) {
 	decoder := xml.NewDecoder(res.Body)
 	err = decoder.Decode(&feed)
 	if err != nil {
-		return feed, fmt.Errorf("failed to decode body: %w", err)
+		return feed, err
 	}
 
-	feed.unescapeFeed()
+	feed.Channel.Title = html.UnescapeString(feed.Channel.Title)
+	feed.Channel.Description = html.UnescapeString(feed.Channel.Description)
+	for i, item := range feed.Channel.Item {
+		item.Title = html.UnescapeString(item.Title)
+		item.Description = html.UnescapeString(item.Description)
+		feed.Channel.Item[i] = item
+	}
+
 	return feed, nil
-}
-
-func (f *RSSFeed) unescapeFeed() {
-	escapedTitle := tokenize(html.UnescapeString(f.Channel.Title))
-	f.Channel.Title = escapedTitle
-
-	escapedDesc := tokenize(html.UnescapeString(f.Channel.Description))
-	f.Channel.Description = escapedDesc
-
-	for _, item := range f.Channel.Item {
-		escapedTitle := tokenize(html.UnescapeString(item.Title))
-		item.Title = escapedTitle
-
-		escapedDesc := tokenize(html.UnescapeString(item.Description))
-		item.Description = escapedDesc
-	}
-}
-
-func tokenize(s string) string {
-	r := strings.NewReader(s)
-	z := html.NewTokenizer(r)
-	for {
-		tt := z.Next()
-		if tt == html.ErrorToken {
-			return ""
-		} else if tt == html.TextToken {
-			return tt.String()
-		}
-	}
 }

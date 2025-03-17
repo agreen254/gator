@@ -10,8 +10,8 @@ import (
 	"github.com/agreen254/gator/internal/database"
 	"github.com/agreen254/gator/internal/rss"
 	"github.com/google/uuid"
-	// "golang.org/x/net/html"
-	// "golang.org/x/net/html/atom"
+	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 func scrapeFeeds(s *state) error {
@@ -86,16 +86,16 @@ func parsePubDate(date string) sql.NullTime {
 	}
 }
 
-// func parseDescription(desc string) (string, error) {
-// 	doc, err := html.Parse(strings.NewReader(desc))
-// 	if err != nil {
-// 		return "", err
-// 	}
+func parseDescription(desc string) (string, error) {
+	doc, err := html.Parse(strings.NewReader(desc))
+	if err != nil {
+		return "", err
+	}
 
-// 	for n := range doc.Descendants() {
-// 		if n.Type == html.ElementNode && n.DataAtom == atom.P {
-// 			fmt.Println(n.Data)
-// 		}
-// 	}
-// 	return "", nil
-// }
+	for n := range doc.Descendants() {
+		if n.Type == html.ElementNode && n.DataAtom == atom.P {
+			fmt.Println(n.Data)
+		}
+	}
+	return "", nil
+}
