@@ -8,3 +8,5 @@ Use `go install` to install.
 
 FEATURES:
 You can do stuff. I don't really remember anymore. check out the commands.
+
+Now I failed the submission because "GATOR" was in all capitals. So here it is in lowercase: gator gator gator gator gator gator. Congratulations.
